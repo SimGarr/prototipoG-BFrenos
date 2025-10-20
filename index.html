@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G&B Frenos - Sistema de Gestión de Inventario</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .logo-icon {
+            font-size: 1.8rem;
+            margin-right: 8px;
+        }
+        
+        .stat-card {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            opacity: 0.8;
+        }
+        
+        .card {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: 600;
+        }
+        
+        .btn {
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .stock-critico {
+            color: var(--danger);
+            font-weight: bold;
+        }
+        
+        .stock-bajo {
+            color: var(--warning);
+            font-weight: bold;
+        }
+        
+        .stock-normal {
+            color: var(--success);
+            font-weight: bold;
+        }
+        
+        .badge {
+            font-weight: 500;
+        }
+        
+        .content-section {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .nav-link {
+            border-radius: 8px;
+            margin: 2px 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(255,255,255,0.2);
+        }
+        
+        .progress {
+            height: 8px;
+            border-radius: 10px;
+        }
+        
+        .list-group-item {
+            border: none;
+            border-bottom: 1px solid #eee;
+            padding: 15px 20px;
+        }
+        
+        .list-group-item:last-child {
+            border-bottom: none;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+        
+        .demo-notice {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            border-left: 5px solid var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <span class="logo-icon">🚗</span>
+                <strong>G&B Frenos</strong>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-section="dashboard">
+                            <i class="fas fa-chart-line me-1"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="productos">
+                            <i class="fas fa-boxes me-1"></i> Productos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="inventario">
+                            <i class="fas fa-clipboard-list me-1"></i> Inventario
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="movimientos">
+                            <i class="fas fa-exchange-alt me-1"></i> Movimientos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="alertas">
+                            <i class="fas fa-bell me-1"></i> Alertas
+                        </a>
+                    </li>
+                </ul>
+                <div class="navbar-nav">
+                    <span class="navbar-text me-3" id="userInfo">
+                        <i class="fas fa-user me-1"></i> Administrador G&B Frenos
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <!-- Demo Notice -->
+        <div class="alert demo-notice alert-dismissible fade show" role="alert">
+            <strong><i class="fas fa-info-circle me-1"></i> PROTOTIPO DE DEMOSTRACIÓN</strong> - Este es un modelo visual del sistema de gestión. Los datos mostrados son de ejemplo.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="content-section">
+            <!-- Hero Section -->
+            <div class="hero-section">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="display-5 fw-bold">Sistema de Gestión G&B Frenos</h1>
+                        <p class="lead">Control completo de inventario, productos y movimientos en un solo lugar</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="bg-white rounded p-3 text-dark">
+                            <h4>Resumen General</h4>
+                            <div class="d-flex justify-content-around mt-3">
+                                <div>
+                                    <h3 class="text-primary mb-0">24</h3>
+                                    <small>Productos</small>
+                                </div>
+                                <div>
+                                    <h3 class="text-warning mb-0">5</h3>
+                                    <small>Stock Bajo</small>
+                                </div>
+                                <div>
+                                    <h3 class="text-success mb-0">$8,450</h3>
+                                    <small>Valor Total</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="card stat-card bg-primary text-white h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5 class="card-title">Total Productos</h5>
+                                    <h2 class="card-text">24</h2>
+                                </div>
+                                <div class="stat-icon">
+                                    <i class="fas fa-boxes"></i>
+                                </div>
+                            </div>
+                            <small>En el sistema</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="card stat-card bg-warning text-dark h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5 class="card-title">Stock Bajo</h5>
+                                    <h2 class="card-text">5</h2>
+                                </div>
+                                <div class="stat-icon">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                            </div>
+                            <small>Necesitan reabastecimiento</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="card stat-card bg-danger text-white h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5 class="card-title">Alertas Activas</h5>
+                                    <h2 class="card-text">3</h2>
+                                </div>
+                                <div class="stat-icon">
+                                    <i class="fas fa-bell"></i>
+                                </div>
+                            </div>
+                            <small>Requieren atención</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="card stat-card bg-success text-white h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5 class="card-title">Valor Inventario</h5>
+                                    <h2 class="card-text">$8,450</h2>
+                                </div>
+                                <div class="stat-icon">
+                                    <i class="fas fa-dollar-sign"></i>
+                                </div>
+                            </div>
+                            <small>Valor total estimado</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features & Recent Activity -->
+            <div class="row">
+                <!-- Features -->
+                <div class="col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="fas fa-star me-2"></i>Funcionalidades Principales</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-6 mb-4">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-box"></i>
+                                    </div>
+                                    <h6>Gestión de Productos</h6>
+                                    <small class="text-muted">Catálogo completo</small>
+                                </div>
+                                <div class="col-6 mb-4">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </div>
+                                    <h6>Control de Stock</h6>
+                                    <small class="text-muted">En tiempo real</small>
+                                </div>
+                                <div class="col-6 mb-4">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-exchange-alt"></i>
+                                    </div>
+                                    <h6>Movimientos</h6>
+                                    <small class="text-muted">Entradas y salidas</small>
+                                </div>
+                                <div class="col-6 mb-4">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-bell"></i>
+                                    </div>
+                                    <h6>Alertas Inteligentes</h6>
+                                    <small class="text-muted">Notificaciones automáticas</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Stock Bajo -->
+                <div class="col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Productos con Stock Bajo</h5>
+                            <span class="badge bg-danger">5</span>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="mb-1">Pastillas de Freno Traseras</h6>
+                                            <small class="text-muted">SKU: FRENO-TRA-001 | Categoría: Frenos</small>
+                                        </div>
+                                        <span class="badge bg-danger">8 unidades</span>
+                                    </div>
+                                    <div class="progress mt-2" style="height: 6px;">
+                                        <div class="progress-bar bg-danger" style="width: 45%"></div>
+                                    </div>
+                                    <small class="text-muted">Mínimo: 10 | Stock actual: 8</small>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="mb-1">Aceite de Freno DOT4</h6>
+                                            <small class="text-muted">SKU: LIQUIDO-002 | Categoría: Líquidos</small>
+                                        </div>
+                                        <span class="badge bg-warning">12 unidades</span>
+                                    </div>
+                                    <div class="progress mt-2" style="height: 6px;">
+                                        <div class="progress-bar bg-warning" style="width: 60%"></div>
+                                    </div>
+                                    <small class="text-muted">Mínimo: 15 | Stock actual: 12</small>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="mb-1">Sensor Desgaste Freno</h6>
+                                            <small class="text-muted">SKU: SENSOR-001 | Categoría: Electrónica</small>
+                                        </div>
+                                        <span class="badge bg-danger">3 unidades</span>
+                                    </div>
+                                    <div class="progress mt-2" style="height: 6px;">
+                                        <div class="progress-bar bg-danger" style="width: 30%"></div>
+                                    </div>
+                                    <small class="text-muted">Mínimo: 5 | Stock actual: 3</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Alertas Recientes -->
+                <div class="col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-bell me-2"></i>Alertas Recientes</h5>
+                            <span class="badge bg-warning">3</span>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between align-items-start mb-2">
+                                        <h6 class="mb-0">Stock Crítico</h6>
+                                        <span class="badge bg-danger">ALTO</span>
+                                    </div>
+                                    <p class="mb-2">Sensor Desgaste Freno está por debajo del stock mínimo</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">Sensor Desgaste Freno</small>
+                                        <small class="text-muted">Hoy</small>
+                                    </div>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between align-items-start mb-2">
+                                        <h6 class="mb-0">Stock Bajo</h6>
+                                        <span class="badge bg-warning">MEDIO</span>
+                                    </div>
+                                    <p class="mb-2">Pastillas de Freno Traseras necesitan reabastecimiento</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">Pastillas Traseras</small>
+                                        <small class="text-muted">Ayer</small>
+                                    </div>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between align-items-start mb-2">
+                                        <h6 class="mb-0">Producto Inactivo</h6>
+                                        <span class="badge bg-info">BAJO</span>
+                                    </div>
+                                    <p class="mb-2">Kit Embrague Completo no ha tenido movimiento en 60 días</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">Kit Embrague</small>
+                                        <small class="text-muted">Hace 3 días</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Productos Section -->
+        <div id="productos-section" class="content-section d-none">
+            <div class="row mb-4">
+                <div class="col-12 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2><i class="fas fa-boxes me-2"></i>Gestión de Productos</h2>
+                        <p class="text-muted mb-0">Administra el catálogo completo de productos y stock</p>
+                    </div>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#productoModal">
+                        <i class="fas fa-plus me-1"></i> Nuevo Producto
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Buscar productos</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                <input type="text" class="form-control" placeholder="Nombre, SKU, categoría...">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Categoría</label>
+                            <select class="form-select">
+                                <option value="">Todas las categorías</option>
+                                <option value="Frenos">Frenos</option>
+                                <option value="Líquidos">Líquidos</option>
+                                <option value="Electrónica">Electrónica</option>
+                                <option value="Suspensión">Suspensión</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Marca</label>
+                            <select class="form-select">
+                                <option value="">Todas las marcas</option>
+                                <option value="BOSCH">BOSCH</option>
+                                <option value="BREMBO">BREMBO</option>
+                                <option value="CASTROL">CASTROL</option>
+                                <option value="TRW">TRW</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button class="btn btn-outline-primary w-100">
+                                <i class="fas fa-filter me-1"></i> Filtrar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Table -->
+            <div class="card">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Lista de Productos</h5>
+                    <span class="badge bg-primary">24 productos</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-primary">
+                                <tr>
+                                    <th>SKU</th>
+                                    <th>Nombre</th>
+                                    <th>Categoría</th>
+                                    <th>Marca</th>
+                                    <th>Stock</th>
+                                    <th>Precio Venta</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="fade-in">
+                                    <td><strong>FRENO-DEL-001</strong></td>
+                                    <td>
+                                        <div class="fw-bold">Pastillas de Freno Delanteras Premium</div>
+                                        <small class="text-muted">Pastillas de freno de alta calidad para sistema delantero</small>
+                                    </td>
+                                    <td>Frenos</td>
+                                    <td>BOSCH</td>
+                                    <td><span class="stock-normal">15</span></td>
+                                    <td>$45.99</td>
+                                    <td><span class="badge bg-success">ACTIVO</span></td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-warning" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger" title="Eliminar">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="fade-in">
+                                    <td><strong>FRENO-TRA-001</strong></td>
+                                    <td>
+                                        <div class="fw-bold">Pastillas de Freno Traseras</div>
+                                        <small class="text-muted">Pastillas de freno para eje trasero</small>
+                                    </td>
+                                    <td>Frenos</td>
+                                    <td>BREMBO</td>
+                                    <td><span class="stock-bajo">8</span></td>
+                                    <td>$38.50</td>
+                                    <td><span class="badge bg-success">ACTIVO</span></td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-warning" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger" title="Eliminar">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="fade-in">
+                                    <td><strong>LIQUIDO-001</strong></td>
+                                    <td>
+                                        <div class="fw-bold">Líquido de Freno DOT4</div>
+                                        <small class="text-muted">Líquido de freno de alto punto de ebullición</small>
+                                    </td>
+                                    <td>Líquidos</td>
+                                    <td>CASTROL</td>
+                                    <td><span class="stock-normal">45</span></td>
+                                    <td>$12.99</td>
+                                    <td><span class="badge bg-success">ACTIVO</span></td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-warning" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger" title="Eliminar">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="fade-in">
+                                    <td><strong>SENSOR-001</strong></td>
+                                    <td>
+                                        <div class="fw-bold">Sensor Desgaste Freno</div>
+                                        <small class="text-muted">Sensor de desgaste para pastillas de freno</small>
+                                    </td>
+                                    <td>Electrónica</td>
+                                    <td>BOSCH</td>
+                                    <td><span class="stock-critico">3</span></td>
+                                    <td>$24.99</td>
+                                    <td><span class="badge bg-success">ACTIVO</span></td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-warning" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger" title="Eliminar">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <nav>
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#">Anterior</a>
+                            </li>
+                            <li class="page-item active">
+                                <a class="page-link" href="#">1</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="#">2</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="#">3</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="#">Siguiente</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventario Section -->
+        <div id="inventario-section" class="content-section d-none">
+            <h2 class="mb-4"><i class="fas fa-clipboard-list me-2"></i>Gestión de Inventario</h2>
+            
+            <div class="row">
+                <div class="col-md-8 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Stock por Categoría</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-3 mb-3">
+                                    <div class="p-3 border rounded">
+                                        <h4 class="text-primary">12</h4>
+                                        <small class="text-muted">Frenos</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="p-3 border rounded">
+                                        <h4 class="text-success">6</h4>
+                                        <small class="text-muted">Líquidos</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="p-3 border rounded">
+                                        <h4 class="text-warning">4</h4>
+                                        <small class="text-muted">Electrónica</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="p-3 border rounded">
+                                        <h4 class="text-info">2</h4>
+                                        <small class="text-muted">Suspensión</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <h6>Distribución de Valor por Categoría</h6>
+                                <div class="progress mb-2" style="height: 25px;">
+                                    <div class="progress-bar bg-primary" style="width: 55%">Frenos - 55%</div>
+                                </div>
+                                <div class="progress mb-2" style="height: 25px;">
+                                    <div class="progress-bar bg-success" style="width: 25%">Líquidos - 25%</div>
+                                </div>
+                                <div class="progress mb-2" style="height: 25px;">
+                                    <div class="progress-bar bg-warning" style="width: 15%">Electrónica - 15%</div>
+                                </div>
+                                <div class="progress mb-2" style="height: 25px;">
+                                    <div class="progress-bar bg-info" style="width: 5%">Suspensión - 5%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Acciones Rápidas</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-primary py-3" onclick="showSection('movimientos')">
+                                    <i class="fas fa-arrow-down me-2"></i>Registrar Entrada
+                                </button>
+                                <button class="btn btn-outline-danger py-3" onclick="showSection('movimientos')">
+                                    <i class="fas fa-arrow-up me-2"></i>Registrar Salida
+                                </button>
+                                <button class="btn btn-outline-info py-3" onclick="showSection('productos')">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>Ver Stock Bajo
+                                </button>
+                                <button class="btn btn-outline-success py-3">
+                                    <i class="fas fa-file-export me-2"></i>Exportar Reporte
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stock Overview -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0"><i class="fas fa-tachometer-alt me-2"></i>Resumen de Stock</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-2 mb-3">
+                                    <div class="p-3 border rounded bg-success bg-opacity-10">
+                                        <h3 class="text-success">15</h3>
+                                        <small>Stock Óptimo</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <div class="p-3 border rounded bg-warning bg-opacity-10">
+                                        <h3 class="text-warning">5</h3>
+                                        <small>Stock Bajo</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <div class="p-3 border rounded bg-danger bg-opacity-10">
+                                        <h3 class="text-danger">2</h3>
+                                        <small>Stock Crítico</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <div class="p-3 border rounded bg-info bg-opacity-10">
+                                        <h3 class="text-info">2</h3>
+                                        <small>Sin Movimiento</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <div class="p-3 border rounded bg-secondary bg-opacity-10">
+                                        <h3 class="text-secondary">0</h3>
+                                        <small>Agotados</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <div class="p-3 border rounded bg-primary bg-opacity-10">
+                                        <h3 class="text-primary">24</h3>
+                                        <small>Total Productos</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Movimientos Section -->
+        <div id="movimientos-section" class="content-section d-none">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2><i class="fas fa-exchange-alt me-2"></i>Gestión de Movimientos</h2>
+                    <p class="text-muted">Registra entradas, salidas y ajustes de inventario</p>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Registrar Movimiento</h5>
+                        </div>
+                        <div class="card-body">
+                            <form>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Producto *</label>
+                                        <select class="form-select" required>
+                                            <option value="">Seleccionar producto...</option>
+                                            <option value="1">FRENO-DEL-001 - Pastillas de Freno Delanteras Premium</option>
+                                            <option value="2">FRENO-TRA-001 - Pastillas de Freno Traseras</option>
+                                            <option value="3">LIQUIDO-001 - Líquido de Freno DOT4</option>
+                                            <option value="4">SENSOR-001 - Sensor Desgaste Freno</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Tipo de Movimiento *</label>
+                                        <select class="form-select" required>
+                                            <option value="ENTRADA">📥 Entrada (Compra/Reposición)</option>
+                                            <option value="SALIDA">📤 Salida (Venta/Consumo)</option>
+                                            <option value="AJUSTE_POSITIVO">📈 Ajuste Positivo</option>
+                                            <option value="AJUSTE_NEGATIVO">📉 Ajuste Negativo</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Cantidad *</label>
+                                        <input type="number" class="form-control" min="1" value="10" required>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label class="form-label">Observaciones</label>
+                                        <input type="text" class="form-control" placeholder="Motivo del movimiento...">
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                            <button type="reset" class="btn btn-secondary me-md-2">
+                                                <i class="fas fa-undo me-1"></i> Limpiar
+                                            </button>
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-check me-1"></i> Registrar Movimiento
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0"><i class="fas fa-history me-2"></i>Movimientos Recientes</h5>
+                        </div>
+                        <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                            <div class="border-bottom pb-2 mb-2">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <span class="text-success fw-bold"><i class="fas fa-arrow-down me-1"></i> ENTRADA</span><br>
+                                        <small class="text-muted">Pastillas de Freno Delanteras Premium</small>
+                                    </div>
+                                    <span class="badge bg-success">50</span>
+                                </div>
+                                <small class="text-muted d-block">
+                                    15/01/2024 • Compra inicial de stock
+                                </small>
+                            </div>
+                            <div class="border-bottom pb-2 mb-2">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <span class="text-danger fw-bold"><i class="fas fa-arrow-up me-1"></i> SALIDA</span><br>
+                                        <small class="text-muted">Pastillas de Freno Traseras</small>
+                                    </div>
+                                    <span class="badge bg-danger">5</span>
+                                </div>
+                                <small class="text-muted d-block">
+                                    16/01/2024 • Venta a cliente - Orden #00123
+                                </small>
+                            </div>
+                            <div class="border-bottom pb-2 mb-2">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <span class="text-success fw-bold"><i class="fas fa-arrow-down me-1"></i> ENTRADA</span><br>
+                                        <small class="text-muted">Líquido de Freno DOT4</small>
+                                    </div>
+                                    <span class="badge bg-success">30</span>
+                                </div>
+                                <small class="text-muted d-block">
+                                    18/01/2024 • Reposición de inventario
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alertas Section -->
+        <div id="alertas-section" class="content-section d-none">
+            <h2 class="mb-4"><i class="fas fa-bell me-2"></i>Sistema de Alertas</h2>
+            
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-exclamation-circle me-2"></i>Alertas Activas</h5>
+                            <span class="badge bg-warning">3 alertas</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                <div class="d-flex">
+                                    <div class="me-3">
+                                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="alert-heading">Stock Crítico - Nivel ALTO</h5>
+                                        <p class="mb-1">Sensor Desgaste Freno está por debajo del stock mínimo. Stock actual: 3, Mínimo: 5</p>
+                                        <small class="text-muted">SKU: SENSOR-001 | Fecha: 20/01/2024</small>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <button class="btn btn-sm btn-success me-1">
+                                        <i class="fas fa-check me-1"></i>Marcar como Resuelta
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-times me-1"></i>Descartar
+                                    </button>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                            
+                            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                <div class="d-flex">
+                                    <div class="me-3">
+                                        <i class="fas fa-exclamation-circle fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="alert-heading">Stock Bajo - Nivel MEDIO</h5>
+                                        <p class="mb-1">Pastillas de Freno Traseras necesitan reabastecimiento. Stock actual: 8, Mínimo: 10</p>
+                                        <small class="text-muted">SKU: FRENO-TRA-001 | Fecha: 19/01/2024</small>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <button class="btn btn-sm btn-success me-1">
+                                        <i class="fas fa-check me-1"></i>Marcar como Resuelta
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-times me-1"></i>Descartar
+                                    </button>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                            
+                            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                                <div class="d-flex">
+                                    <div class="me-3">
+                                        <i class="fas fa-info-circle fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="alert-heading">Producto Inactivo - Nivel BAJO</h5>
+                                        <p class="mb-1">Kit Embrague Completo no ha tenido movimiento en 60 días</p>
+                                        <small class="text-muted">SKU: EMBRAGUE-001 | Fecha: 17/01/2024</small>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <button class="btn btn-sm btn-success me-1">
+                                        <i class="fas fa-check me-1"></i>Marcar como Resuelta
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-times me-1"></i>Descartar
+                                    </button>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Producto Modal -->
+    <div class="modal fade" id="productoModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="fas fa-plus me-2"></i>Nuevo Producto</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">SKU *</label>
+                                <input type="text" class="form-control" required placeholder="Código único del producto">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Nombre *</label>
+                                <input type="text" class="form-control" required placeholder="Nombre del producto">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Categoría *</label>
+                                <input type="text" class="form-control" required placeholder="Ej: Frenos, Motor, etc.">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Marca *</label>
+                                <input type="text" class="form-control" required placeholder="Marca del producto">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Descripción</label>
+                                <textarea class="form-control" rows="3" placeholder="Descripción detallada del producto"></textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Precio Compra *</label>
+                                <input type="number" step="0.01" class="form-control" required min="0" placeholder="0.00">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Precio Venta *</label>
+                                <input type="number" step="0.01" class="form-control" required min="0" placeholder="0.00">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Stock Inicial *</label>
+                                <input type="number" class="form-control" required min="0" value="0">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Stock Mínimo</label>
+                                <input type="number" class="form-control" min="0" value="5">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Stock Máximo</label>
+                                <input type="number" class="form-control" min="0" value="100">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Cancelar
+                    </button>
+                    <button type="button" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i> Guardar Producto
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Función para cambiar entre secciones
+        function showSection(sectionName) {
+            // Ocultar todas las secciones
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => {
+                section.classList.add('d-none');
+            });
+            
+            // Mostrar la sección seleccionada
+            const targetSection = document.getElementById(`${sectionName}-section`);
+            if (targetSection) {
+                targetSection.classList.remove('d-none');
+            }
+            
+            // Actualizar navegación activa
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-section') === sectionName) {
+                    link.classList.add('active');
+                }
+            });
+        }
+        
+        // Configurar event listeners para navegación
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('[data-section]');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.getAttribute('data-section');
+                    showSection(section);
+                });
+            });
+            
+            // Inicializar tooltips de Bootstrap
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+        
+        // Función para simular la búsqueda de productos con stock bajo
+        function loadProductosStockBajo() {
+            showSection('productos');
+            // Simular filtrado de productos con stock bajo
+            document.querySelector('input[type="text"]').value = 'stock bajo';
+            alert('Mostrando productos con stock bajo (simulación)');
+        }
+    </script>
+</body>
+</html>
